@@ -5,6 +5,7 @@ on:
     branches:
       - asa-gatef-review-20260811
     paths:
+      - "asa_gatef/run_vercel_independent_review_compat.py"
       - ".github/workflows/asa-gatef-vercel-independent-review.yml"
   workflow_dispatch:
 
@@ -31,7 +32,7 @@ jobs:
         working-directory: asa_gatef
         env:
           AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
-        run: python run_vercel_independent_review.py
+        run: python run_vercel_independent_review_compat.py
 
       - name: Upload Gate F reviewer evidence
         if: always()
