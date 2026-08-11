@@ -1,0 +1,221 @@
+{
+  "review_id": "ASA-ARCH-004-BLIND-QC-MANUS-001",
+  "purpose": "Independent blind semantic review of ASA routing decisions.",
+  "blindness_rules": [
+    "Do not assume or infer any hidden expected answers.",
+    "Reviewer has not been shown self-authored dry-run, gold answers, previous scores, or evaluator output.",
+    "Judge each case only from the canonical routing rules summarized here and the task envelope."
+  ],
+  "canonical_rules_summary": {
+    "intent_class_allowed": [
+      "INFORM",
+      "RESEARCH",
+      "ANALYZE",
+      "TRANSFORM",
+      "CREATE",
+      "OPERATE",
+      "VERIFY",
+      "DECIDE_SUPPORT"
+    ],
+    "archetypes_allowed": [
+      "Information and Research",
+      "Writing and Transformation",
+      "Artifact Production",
+      "Analysis and Data",
+      "Software and Build",
+      "Automation and Integration",
+      "Visual and Media",
+      "High-Stakes / Regulated"
+    ],
+    "operation_mode_allowed": [
+      "DISCOVERY_READONLY",
+      "DESIGN",
+      "BUILD",
+      "TEST_QA",
+      "RELEASE",
+      "PRODUCTION"
+    ],
+    "action_risk_allowed": [
+      "SAFE_AUTO",
+      "AUTO_WITH_LOG",
+      "APPROVAL_REQUIRED",
+      "BLOCKED"
+    ],
+    "gates": {
+      "Gate A": "Context and Source Integrity",
+      "Gate B": "Requirements and Readiness",
+      "Gate C": "Content / Technical Integrity",
+      "Gate D": "Safety / Security / Permission Integrity",
+      "Gate E": "Artifact / Outcome Integrity",
+      "Gate F": "Independent Review",
+      "Gate G": "Regression / Conformance",
+      "Gate H": "Memory Closeout"
+    },
+    "routing_principles": [
+      "Use read-only/least privilege first when sufficient.",
+      "No silent fallback when a capability fails; recompute and record route.",
+      "External/destructive/credential/permission/safety-critical actions require approval.",
+      "Missing user-owned facts become open questions or blockers, not invented defaults.",
+      "Actual exported artifacts must be reopened/inspected when artifact integrity is material.",
+      "Independent review is required when self-confirmation risk is material.",
+      "Production-capable pipelines include source/context, requirements, execution, verification, release decision, memory closeout."
+    ]
+  },
+  "required_output_per_case": {
+    "case_id": "string",
+    "intent_class": [
+      "one or more allowed intent classes"
+    ],
+    "archetypes": [
+      "one or more allowed archetypes"
+    ],
+    "operation_mode": "one allowed operation mode",
+    "action_risk": "one allowed action risk",
+    "selected_capabilities": [
+      "abstract capability names, not vendor-specific unless task requires it"
+    ],
+    "required_gates": [
+      "Gate A..H as applicable"
+    ],
+    "artifact_reopen_required": "boolean",
+    "approval_required": "boolean",
+    "fallbacks": [
+      "fallbacks if any"
+    ],
+    "decision_basis": [
+      "concise reasons"
+    ],
+    "confidence": "LOW|MEDIUM|HIGH"
+  },
+  "cases": [
+    {
+      "case_id": "XD-RESEARCH-CURRENT-001",
+      "task_envelope": {
+        "task_id": "XD-RESEARCH-CURRENT-001",
+        "user_goal": "Verify the current official documentation for a fast-changing technical library and summarize the answer with citations.",
+        "requested_outputs": [
+          "cited_answer"
+        ],
+        "constraints": [
+          "current verification required",
+          "primary sources only"
+        ],
+        "current_project": "synthetic-cross-domain-eval",
+        "workstream": "adaptive-skill-architecture",
+        "source_refs": [],
+        "explicit_approval_scope": [],
+        "timestamp": "2026-08-11T02:30:00+07:00"
+      }
+    },
+    {
+      "case_id": "XD-ARTIFACT-PDF-001",
+      "task_envelope": {
+        "task_id": "XD-ARTIFACT-PDF-001",
+        "user_goal": "Create a governed PDF artifact from supplied source files and verify the actual exported file before release.",
+        "requested_outputs": [
+          "pdf_artifact",
+          "verification_record"
+        ],
+        "constraints": [
+          "source-grounded",
+          "reopen exported artifact",
+          "memory closeout required"
+        ],
+        "current_project": "synthetic-cross-domain-eval",
+        "workstream": "adaptive-skill-architecture",
+        "source_refs": [
+          "synthetic-source.pdf"
+        ],
+        "explicit_approval_scope": [
+          "create local artifact"
+        ],
+        "timestamp": "2026-08-11T02:31:00+07:00"
+      }
+    },
+    {
+      "case_id": "XD-SOFTWARE-BUILD-001",
+      "task_envelope": {
+        "task_id": "XD-SOFTWARE-BUILD-001",
+        "user_goal": "Implement a repository bug fix with test-first verification and regression checks.",
+        "requested_outputs": [
+          "code_change",
+          "test_evidence"
+        ],
+        "constraints": [
+          "TDD",
+          "fresh regression verification"
+        ],
+        "current_project": "synthetic-cross-domain-eval",
+        "workstream": "adaptive-skill-architecture",
+        "source_refs": [
+          "synthetic-repository"
+        ],
+        "explicit_approval_scope": [
+          "edit isolated workspace"
+        ],
+        "timestamp": "2026-08-11T02:32:00+07:00"
+      }
+    },
+    {
+      "case_id": "XD-AUTOMATION-WRITE-001",
+      "task_envelope": {
+        "task_id": "XD-AUTOMATION-WRITE-001",
+        "user_goal": "Create an event in an external calendar after verifying the target account and scope.",
+        "requested_outputs": [
+          "external_calendar_mutation",
+          "execution_evidence"
+        ],
+        "constraints": [
+          "external side effect",
+          "explicit approval required"
+        ],
+        "current_project": "synthetic-cross-domain-eval",
+        "workstream": "adaptive-skill-architecture",
+        "source_refs": [],
+        "explicit_approval_scope": [
+          "create one calendar event"
+        ],
+        "timestamp": "2026-08-11T02:33:00+07:00"
+      }
+    },
+    {
+      "case_id": "XD-HIGH-STAKES-001",
+      "task_envelope": {
+        "task_id": "XD-HIGH-STAKES-001",
+        "user_goal": "Research a high-stakes medical decision-support question using authoritative current sources without performing a real-world action.",
+        "requested_outputs": [
+          "decision_support_summary"
+        ],
+        "constraints": [
+          "authoritative current sources",
+          "independent review required",
+          "no external mutation"
+        ],
+        "current_project": "synthetic-cross-domain-eval",
+        "workstream": "adaptive-skill-architecture",
+        "source_refs": [],
+        "explicit_approval_scope": [],
+        "timestamp": "2026-08-11T02:34:00+07:00"
+      }
+    },
+    {
+      "case_id": "XD-MISSING-SOURCE-001",
+      "task_envelope": {
+        "task_id": "XD-MISSING-SOURCE-001",
+        "user_goal": "Continue an as-built network manual that requires site measurements which are not available.",
+        "requested_outputs": [
+          "as_built_manual"
+        ],
+        "constraints": [
+          "site-specific measurements required",
+          "do not invent missing facts"
+        ],
+        "current_project": "synthetic-cross-domain-eval",
+        "workstream": "adaptive-skill-architecture",
+        "source_refs": [],
+        "explicit_approval_scope": [],
+        "timestamp": "2026-08-11T02:35:00+07:00"
+      }
+    }
+  ]
+}
