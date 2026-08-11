@@ -1,0 +1,29 @@
+name: ASA Gate F Groq Contract Test
+
+on:
+  push:
+    branches:
+      - asa-gatef-review-20260811
+    paths:
+      - "asa_gatef/run_groq_independent_review.py"
+      - "asa_gatef/tests/test_groq_reviewer_contract.py"
+      - ".github/workflows/asa-gatef-groq-contract-test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contract-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout review branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install test dependencies
+        run: python -m pip install "pytest==8.4.2" "jsonschema==4.26.0"
+      - name: Run Groq reviewer contract tests
+        run: python -m pytest -q asa_gatef/tests/test_groq_reviewer_contract.py
