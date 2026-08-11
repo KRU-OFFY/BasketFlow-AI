@@ -1,0 +1,56 @@
+name: ASA Gate F Groq Independent Review
+
+on:
+  push:
+    branches:
+      - asa-gatef-review-20260811
+    paths:
+      - "asa_gatef/run_groq_independent_review.py"
+      - "asa_gatef/tests/test_groq_reviewer_contract.py"
+      - "asa_gatef/ASA_ARCH_004_BLIND_REVIEW_BRIEF.json"
+      - ".github/workflows/asa-gatef-groq-independent-review.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  blind-semantic-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout isolated reviewer branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install frozen validator and test runner
+        run: python -m pip install "pytest==8.4.2" "jsonschema==4.26.0"
+
+      - name: Verify Groq reviewer contract
+        run: python -m pytest -q asa_gatef/tests/test_groq_reviewer_contract.py
+
+      - name: Run Groq blind semantic reviewer
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: python -m asa_gatef.run_groq_independent_review
+
+      - name: Upload Gate F reviewer evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: asa-gatef-groq-independent-review
+          path: |
+            asa_gatef/groq_credential_gate.json
+            asa_gatef/independent_submission.schema.json
+            asa_gatef/groq_review_request_metadata.json
+            asa_gatef/groq_raw_api_responses.json
+            asa_gatef/independent_submission.json
+            asa_gatef/independent_review_notes.md
+            asa_gatef/reviewer_provenance.json
+            asa_gatef/schema_validation_errors.json
+          if-no-files-found: warn
+          retention-days: 7
