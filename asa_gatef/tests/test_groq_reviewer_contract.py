@@ -20,6 +20,16 @@ class GroqReviewerContractTests(unittest.TestCase):
         self.assertEqual(schema["properties"]["evaluation_mode"]["const"], "INDEPENDENT_REVIEW")
         self.assertEqual(schema["properties"]["provenance"]["const"], "SYNTHETIC_TEST_DATA")
 
+    def test_transport_schema_is_strict_compatible_projection(self):
+        mod = importlib.import_module("asa_gatef.run_groq_independent_review")
+        full = mod.build_submission_schema()["properties"]["submissions"]["items"]
+        transport = mod.to_groq_strict_schema(full)
+        serialized = repr(transport)
+        for forbidden in ("minLength", "minItems", "maxItems", "uniqueItems", "const", "$schema"):
+            self.assertNotIn(forbidden, serialized)
+        self.assertFalse(transport["additionalProperties"])
+        self.assertEqual(set(transport["required"]), set(transport["properties"]))
+
     def test_missing_groq_key_blocks_before_network(self):
         mod = importlib.import_module("asa_gatef.run_groq_independent_review")
         old = os.environ.pop("GROQ_API_KEY", None)
