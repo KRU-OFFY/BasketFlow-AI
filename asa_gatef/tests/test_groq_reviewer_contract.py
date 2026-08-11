@@ -3,6 +3,18 @@ import os
 import unittest
 
 
+def collect_keys(node):
+    keys = set()
+    if isinstance(node, dict):
+        keys.update(node.keys())
+        for value in node.values():
+            keys.update(collect_keys(value))
+    elif isinstance(node, list):
+        for value in node:
+            keys.update(collect_keys(value))
+    return keys
+
+
 class GroqReviewerContractTests(unittest.TestCase):
     def test_runner_contract_is_frozen_and_fail_safe(self):
         mod = importlib.import_module("asa_gatef.run_groq_independent_review")
@@ -24,9 +36,9 @@ class GroqReviewerContractTests(unittest.TestCase):
         mod = importlib.import_module("asa_gatef.run_groq_independent_review")
         full = mod.build_submission_schema()["properties"]["submissions"]["items"]
         transport = mod.to_groq_strict_schema(full)
-        serialized = repr(transport)
+        keys = collect_keys(transport)
         for forbidden in ("minLength", "minItems", "maxItems", "uniqueItems", "const", "$schema"):
-            self.assertNotIn(forbidden, serialized)
+            self.assertNotIn(forbidden, keys)
         self.assertFalse(transport["additionalProperties"])
         self.assertEqual(set(transport["required"]), set(transport["properties"]))
 
