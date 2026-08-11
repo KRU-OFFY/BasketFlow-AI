@@ -1,0 +1,53 @@
+name: ASA Gate F Vercel Independent Review
+
+on:
+  push:
+    branches:
+      - asa-gatef-review-20260811
+    paths:
+      - ".github/workflows/asa-gatef-vercel-independent-review.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  blind-semantic-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout isolated reviewer branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install frozen validator
+        run: python -m pip install "jsonschema==4.26.0"
+
+      - name: Run Vercel AI Gateway blind reviewer
+        working-directory: asa_gatef
+        env:
+          AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
+        run: python run_vercel_independent_review.py
+
+      - name: Upload Gate F reviewer evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: asa-gatef-vercel-independent-review
+          path: |
+            asa_gatef/credential_gate.json
+            asa_gatef/model_probe.json
+            asa_gatef/independent_submission.schema.json
+            asa_gatef/review_request_metadata.json
+            asa_gatef/raw_api_response.json
+            asa_gatef/independent_submission.raw.json
+            asa_gatef/independent_submission.json
+            asa_gatef/independent_review_notes.md
+            asa_gatef/reviewer_provenance.json
+            asa_gatef/schema_validation_errors.json
+          if-no-files-found: warn
+          retention-days: 7
