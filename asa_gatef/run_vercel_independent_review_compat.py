@@ -12,7 +12,7 @@ def public_catalog_request_json(url: str):
         headers={
             "Content-Type": "application/json",
             "Accept": "application/json",
-            "User-Agent": "asa-gatef-independent-review/2.1",
+            "User-Agent": "asa-gatef-independent-review/2.2",
         },
     )
     try:
@@ -34,7 +34,8 @@ original_request_json = reviewer.request_json
 def request_json_compat(url: str, api_key: str, *, method: str = "GET", payload=None):
     if url == reviewer.MODELS_ENDPOINT and method == "GET" and payload is None:
         return public_catalog_request_json(url)
-    return original_request_json(url, api_key, method=method, payload=payload)
+    normalized_key = api_key.strip() if isinstance(api_key, str) else api_key
+    return original_request_json(url, normalized_key, method=method, payload=payload)
 
 
 reviewer.request_json = request_json_compat
